@@ -1,0 +1,44 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-05T08:44:43.418Z",
+  "summary": "Diff implements Spark wallet UI support (creation/import, wallet-type-aware address/balance display, Spark asset paths) and adds hooks for Spark validation. However, the diff summary does not provide concrete evidence that Spark-specific balance/history backend methods (`fetchSparkBalance`, `fetchSparkTransactionHistory`) are actually implemented/exposed in `backend/main.mo` or explicitly invoked by the frontend with those exact method names.",
+  "missing_requirements": [
+    {
+      "id": "REQ-3",
+      "requirement": "For active Spark wallets, the frontend uses backend `fetchSparkBalance(sparkAddress)` and `fetchSparkTransactionHistory(sparkAddress)`, while transparent wallets continue using `fetchFiroBalance(address)` and `fetchTransactionHistory(address)`.",
+      "reason": "The diff summary indicates balance/history are fetched 'from appropriate backend endpoints based on addressType', but it does not show the required backend method names being implemented in `backend/main.mo` nor the frontend calling those exact methods. The only shown backend excerpt is unrelated to Spark balance/history, and the frontend component excerpts do not include any direct calls to the specified methods.",
+      "evidence": [
+        "backend/main.mo (truncated excerpt shows no `fetchSparkBalance`/`fetchSparkTransactionHistory`/`fetchFiroBalance`/`fetchTransactionHistory` implementations)",
+        "frontend/src/components/BalanceCard.tsx (uses `useBalance(currentAddress, addressType)` but no evidence of exact backend method names)",
+        "frontend-file-summaries.txt (TransactionHistory/BalanceCard described at a high level without showing exact backend method calls)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Added detailed address-format tooltip content and a '✓ Valid' badge in the address card UI (beyond Spark support requirements).",
+      "reason": "REQs focus on Spark wallet support, validation gating, sending disabled, and correct asset paths; they do not request new explanatory tooltips or additional 'valid' badges/format metadata in the AddressCard UI.",
+      "evidence": [
+        "frontend/src/components/AddressCard.tsx (adds tooltip with prefix/encoding/length/privacy details and a '✓ Valid' badge)"
+      ]
+    },
+    {
+      "description": "Balance UI enhancements such as balance hide/show toggle and node-name badge presentation.",
+      "reason": "Not requested by any REQ; requirements only mention Spark-vs-transparent method routing and display updates when switching wallets.",
+      "evidence": [
+        "frontend/src/components/BalanceCard.tsx (Eye/EyeOff toggle, nodeName badge with Server icon)"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/AddressCard.tsx",
+    "frontend/src/components/BalanceCard.tsx",
+    "frontend/src/components/WalletDashboard.tsx",
+    "frontend/src/components/WalletSetup.tsx",
+    "project_state.json"
+  ]
+}

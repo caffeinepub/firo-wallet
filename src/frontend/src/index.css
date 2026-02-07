@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.75rem;
+        
+        /* Firo-inspired color palette - Light mode */
+        --background: 0.98 0 0;
+        --foreground: 0.15 0 0;
+        
+        --card: 1 0 0;
+        --card-foreground: 0.15 0 0;
+        
+        --popover: 1 0 0;
+        --popover-foreground: 0.15 0 0;
+        
+        /* Primary: Deep purple-blue inspired by Firo branding */
+        --primary: 0.48 0.20 280;
+        --primary-foreground: 0.98 0 0;
+        
+        /* Secondary: Lighter purple accent */
+        --secondary: 0.92 0.05 280;
+        --secondary-foreground: 0.25 0 0;
+        
+        --muted: 0.96 0.02 280;
+        --muted-foreground: 0.48 0.06 280;
+        
+        /* Accent: Vibrant purple for highlights */
+        --accent: 0.72 0.22 290;
+        --accent-foreground: 0.98 0 0;
+        
+        --destructive: 0.55 0.22 25;
+        --destructive-foreground: 0.98 0 0;
+        
+        --border: 0.92 0.02 280;
+        --input: 0.92 0.02 280;
+        --ring: 0.48 0.20 280;
+        
+        --chart-1: 0.65 0.20 280;
+        --chart-2: 0.60 0.18 260;
+        --chart-3: 0.55 0.15 300;
+        --chart-4: 0.70 0.22 270;
+        --chart-5: 0.75 0.25 285;
+    }
+
+    .dark {
+        --background: 0.10 0.02 280;
+        --foreground: 0.96 0.02 280;
+        
+        --card: 0.16 0.03 280;
+        --card-foreground: 0.96 0.02 280;
+        
+        --popover: 0.14 0.03 280;
+        --popover-foreground: 0.96 0.02 280;
+        
+        /* Primary: Bright purple for dark mode */
+        --primary: 0.68 0.24 285;
+        --primary-foreground: 0.10 0.02 280;
+        
+        --secondary: 0.22 0.05 280;
+        --secondary-foreground: 0.96 0.02 280;
+        
+        --muted: 0.20 0.04 280;
+        --muted-foreground: 0.62 0.10 280;
+        
+        /* Accent: Vibrant purple-pink for dark mode highlights */
+        --accent: 0.62 0.26 295;
+        --accent-foreground: 0.96 0.02 280;
+        
+        --destructive: 0.58 0.26 25;
+        --destructive-foreground: 0.10 0.02 280;
+        
+        --border: 0.24 0.04 280;
+        --input: 0.24 0.04 280;
+        --ring: 0.62 0.22 285;
+        
+        --chart-1: 0.58 0.26 285;
+        --chart-2: 0.54 0.24 270;
+        --chart-3: 0.62 0.30 295;
+        --chart-4: 0.68 0.32 280;
+        --chart-5: 0.72 0.34 290;
+    }
+
+    * {
+        @apply border-border;
+    }
+    
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: "rlig" 1, "calt" 1;
+    }
+    
+    /* Custom scrollbar styling */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        @apply bg-muted/30 rounded-lg;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        @apply bg-muted-foreground/30 rounded-lg;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+        @apply bg-muted-foreground/50;
+    }
+
+    /* Smooth transitions for theme changes */
+    * {
+        transition-property: background-color, border-color, color, fill, stroke;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms;
+    }
+}

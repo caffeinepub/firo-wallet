@@ -1,0 +1,111 @@
+{
+  "kind": "build_request",
+  "title": "Add/repair Spark (private) address support in wallet flows",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Ensure the app supports Spark (private) addresses as a first-class wallet type alongside transparent addresses, including creating a Spark wallet entry by importing/pasting an existing Spark address (sm...).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Ok can we do private address or spark addresses"
+        ]
+      },
+      "acceptanceCriteria": [
+        "In the wallet creation flow, users can choose a \"Spark\" (private) wallet type and paste an sm... address",
+        "Creating/importing a Spark wallet succeeds without TypeScript compile errors",
+        "The created wallet is stored in the local multi-wallet store with addressType = \"spark\" and the Spark address persisted in the encrypted payload"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Validate imported Spark addresses using the backend Spark validation method before allowing the wallet to be created, and display a clear English validation error when the address is invalid.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Ok can we do private address or spark addresses"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a user attempts to import a Spark address, the frontend calls the backend method `validateSparkAddress(sparkAddress)`",
+        "If validation fails, the UI prevents wallet creation and shows an English error message near the input",
+        "If validation succeeds, wallet creation proceeds"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "When a Spark wallet is active, fetch and display balance and transaction history using Spark-specific backend methods, while transparent wallets continue using the existing transparent balance/history methods.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Ok can we do private address or spark addresses"
+        ]
+      },
+      "acceptanceCriteria": [
+        "For active Spark wallets, the frontend uses backend `fetchSparkBalance(sparkAddress)` and `fetchSparkTransactionHistory(sparkAddress)`",
+        "For active transparent wallets, the frontend continues using backend `fetchFiroBalance(address)` and `fetchTransactionHistory(address)`",
+        "Switching between a Spark wallet and a transparent wallet updates the displayed address, balance, and transaction history accordingly"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Gate unsupported spending for Spark wallets: when a Spark wallet is active, the app must not allow sending transactions and must show an English explanation that Spark sending/signing is not supported in this version.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Ok can we do private address or spark addresses"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a Spark wallet is active, the transparent send form is hidden or disabled",
+        "The UI shows an English message explaining Spark sending is not available",
+        "Attempting to submit a send from a Spark wallet is prevented defensively"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Fix Spark visual asset references so the UI uses the existing generated Spark icon and private badge assets from `frontend/public/assets/generated` (do not reference missing filenames).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-6"
+        ],
+        "quotes": [
+          "Ok can we do private address or spark addresses"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All Spark icon references in the UI resolve to `frontend/public/assets/generated/spark-icon.dim_64x64.png`",
+        "Private badge references resolve to `frontend/public/assets/generated/private-badge.dim_32x32.png`",
+        "No broken image icons appear in Spark-related UI sections (setup cards, active wallet badge/header, address card)"
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single-actor Motoko canister with all logic in `backend/main.mo`.",
+    "Do not edit any files under `frontend/src/components/ui`.",
+    "Do not edit files in `frontend/immutablePaths` (including `frontend/src/hooks/useInternetIdentity.ts(x)`, `frontend/src/hooks/useActor.ts`, `frontend/src/main.tsx`)."
+  ],
+  "nonGoals": [
+    "Implementing Spark private key generation, Spark note management, or Spark transaction creation/signing.",
+    "Adding third-party authentication providers beyond Internet Identity.",
+    "Adding external databases or non-IC backend services."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

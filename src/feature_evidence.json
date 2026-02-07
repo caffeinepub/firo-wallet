@@ -1,0 +1,126 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-ensure-the-app-supports-spark-private-addresses-as-a-first-class-wallet-type-alongside-transparent-addresses-including-creating-a-spark-wallet-entry-by-importing-pasting-an-existing-spark-address-sm",
+      "featureTitle": "Ensure the app supports Spark (private) addresses as a first-class wallet type alongside transparent addresses, including creating a Spark wallet entry by importing/pasting an existing Spark address (sm...).",
+      "files": [
+        "frontend/src/components/WalletDashboard.tsx",
+        "frontend/src/components/WalletSetup.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "authorization@1.0.1",
+        "qr-code@1.0.0",
+        "camera@1.0.0",
+        "blob-storage@2.0.3",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-validate-imported-spark-addresses-using-the-backend-spark-validation-method-before-allowing-the-wallet-to-be-created-and-display-a-clear-english-validation-error-when-the-address-is-invalid",
+      "featureTitle": "Validate imported Spark addresses using the backend Spark validation method before allowing the wallet to be created, and display a clear English validation error when the address is invalid.",
+      "files": [
+        "frontend/src/components/WalletDashboard.tsx",
+        "frontend/src/components/WalletSetup.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "authorization@1.0.1",
+        "qr-code@1.0.0",
+        "camera@1.0.0",
+        "blob-storage@2.0.3",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-when-a-spark-wallet-is-active-fetch-and-display-balance-and-transaction-history-using-spark-specific-backend-methods-while-transparent-wallets-continue-using-the-existing-transparent-balance-history-methods",
+      "featureTitle": "When a Spark wallet is active, fetch and display balance and transaction history using Spark-specific backend methods, while transparent wallets continue using the existing transparent balance/history methods.",
+      "files": [
+        "frontend/src/components/AddressCard.tsx",
+        "frontend/src/components/BalanceCard.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "authorization@1.0.1",
+        "qr-code@1.0.0",
+        "camera@1.0.0",
+        "blob-storage@2.0.3",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-gate-unsupported-spending-for-spark-wallets-when-a-spark-wallet-is-active-the-app-must-not-allow-sending-transactions-and-must-show-an-english-explanation-that-spark-sending-signing-is-not-supported-in-this-version",
+      "featureTitle": "Gate unsupported spending for Spark wallets: when a Spark wallet is active, the app must not allow sending transactions and must show an English explanation that Spark sending/signing is not supported in this version.",
+      "files": [
+        "frontend/src/components/WalletDashboard.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "authorization@1.0.1",
+        "qr-code@1.0.0",
+        "camera@1.0.0",
+        "blob-storage@2.0.3",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-spark-visual-asset-references-so-the-ui-uses-the-existing-generated-spark-icon-and-private-badge-assets-from-frontend-public-assets-generated-do-not-reference-missing-filenames",
+      "featureTitle": "Fix Spark visual asset references so the UI uses the existing generated Spark icon and private badge assets from `frontend/public/assets/generated` (do not reference missing filenames).",
+      "files": [
+        "frontend/src/components/AddressCard.tsx",
+        "frontend/src/components/BalanceCard.tsx",
+        "frontend/src/components/WalletDashboard.tsx",
+        "frontend/src/components/WalletSetup.tsx"
+      ],
+      "components": [
+        "http-outcalls@1.1.1",
+        "authorization@1.0.1",
+        "qr-code@1.0.0",
+        "camera@1.0.0",
+        "blob-storage@2.0.3",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

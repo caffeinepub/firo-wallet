@@ -1,0 +1,328 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 7,
+  "summary": "Firo Wallet is a decentralized web wallet built on the Internet Computer (IC) that uses Internet Identity for authentication. It generates Firo transparent addresses client-side, encrypts private keys locally using an identity-derived key, and interacts with the Firo network through an IC backend canister that performs HTTP outcalls to Campfire and explorer.firo.org (with fallback). The app includes wallet dashboard functionality (balance, address display, transaction history, send), node-status UX, and social features (profiles, messaging, following, and wallet memberships).",
+  "existing_features": [
+    {
+      "id": "IF-1",
+      "title": "Internet Identity authentication provider",
+      "synonyms": [
+        "II auth",
+        "DFINITY AuthClient integration"
+      ],
+      "description": "Provides login/logout, identity persistence across reloads, and status flags via a React context. Uses @dfinity/auth-client and supports long-lived delegations (configured to ~30 days).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-2",
+      "title": "Authenticated/anonymous canister actor creation",
+      "synonyms": [
+        "useActor",
+        "actor factory"
+      ],
+      "description": "Creates a backend canister actor configured with the current Internet Identity when authenticated, otherwise returns an anonymous actor. On actor creation it attempts to call initializeAccessControl when available and invalidates/refetches other React Query caches when identity changes.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-3",
+      "title": "Backend access control with admin/user/guest roles",
+      "synonyms": [
+        "RBAC",
+        "authorization layer"
+      ],
+      "description": "Motoko access control module assigns the first authenticated caller as admin and subsequent authenticated users as users. Backend methods enforce permissions and trap on unauthorized access.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-4",
+      "title": "User profile management (self + lookup)",
+      "synonyms": [
+        "Profile setup",
+        "avatar + name"
+      ],
+      "description": "Users can create/update their profile (name and optional avatarUrl) and fetch their own profile; authenticated users can also fetch other users’ profiles to support social features.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-5",
+      "title": "Local encrypted multi-wallet store",
+      "synonyms": [
+        "Zustand wallet store",
+        "multi-wallet management"
+      ],
+      "description": "Persists multiple wallet metadata entries (id, label, createdAt, encryptedData) in localStorage, tracks an active wallet, supports switching, renaming, deletion, and loading decrypted keys into memory.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-6",
+      "title": "Client-side key generation and local encryption/decryption",
+      "synonyms": [
+        "wallet keygen",
+        "AES-GCM encryption"
+      ],
+      "description": "Generates a 32-byte private key, derives an address, and encrypts wallet keys with AES-GCM using an Internet Identity principal-derived PBKDF2 key. Decryption is performed locally after login and principal match checks.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-7",
+      "title": "Wallet setup flow with auto-unlock",
+      "synonyms": [
+        "WalletSetup",
+        "first-run UX"
+      ],
+      "description": "Guides users through Internet Identity login and wallet creation. If an active wallet exists and the stored principal matches the current principal, the app auto-decrypts and loads wallet keys into memory.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-8",
+      "title": "Wallet dashboard with multi-wallet actions",
+      "synonyms": [
+        "WalletDashboard"
+      ],
+      "description": "Main authenticated UI showing active wallet selection, create/rename/delete wallet dialogs, sign-out, and integration points for balance, address, send, transaction history, node status, and social panels.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-9",
+      "title": "Backend wallet metadata storage",
+      "synonyms": [
+        "storeUserWalletData",
+        "getUserWalletData"
+      ],
+      "description": "Stores per-user wallet metadata (addresses, settings, label, addressType) in the backend canister and allows retrieval/deletion. Frontend stores this after wallet creation.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-10",
+      "title": "External HTTP outcalls helper (GET/POST)",
+      "synonyms": [
+        "IC http_request wrapper",
+        "transform function"
+      ],
+      "description": "Provides Motoko helpers to make HTTP GET and POST requests with cycles budgeting and a transform function that strips headers from responses. Used for Firo API access.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-11",
+      "title": "Balance fetching with backend fallback and client parsing",
+      "synonyms": [
+        "useBalance",
+        "multi-node balance"
+      ],
+      "description": "Fetches a transparent address balance through the backend (Campfire first, explorer fallback). Frontend parses multiple possible response formats and polls periodically (30s).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-12",
+      "title": "Transaction history fetching and rendering",
+      "synonyms": [
+        "useTransactionHistory",
+        "TransactionHistory UI"
+      ],
+      "description": "Fetches transaction history via backend outcalls with fallback, parses various API formats into a normalized model, and renders a scrollable list with confirmation badges and explorer links. Polls periodically (30s).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-13",
+      "title": "Send transaction flow (client-side signing + backend broadcast)",
+      "synonyms": [
+        "SendTransaction",
+        "broadcastTransaction"
+      ],
+      "description": "Validates recipient address format, signs a transaction payload client-side, and broadcasts via the backend canister to the Campfire endpoint. On success, invalidates balance and transaction queries.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-14",
+      "title": "Node selection/caching utilities and status UI",
+      "synonyms": [
+        "nodeManager",
+        "NodeStatusIndicator"
+      ],
+      "description": "Defines prioritized Firo endpoints (Campfire primary, explorer fallback), caches the last successful node in localStorage, and displays node connectivity status in a collapsible UI. Backend exposes a node status endpoint.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-15",
+      "title": "Social messaging (chat)",
+      "synonyms": [
+        "ChatPanel",
+        "conversations"
+      ],
+      "description": "Users can start chats by Principal ID, send messages, view chat history, and list active conversations. Frontend polls for updates (active chats ~10s; chat history ~5s) and renders message bubbles with timestamps and profile lookups.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-16",
+      "title": "Follow/follower relationships",
+      "synonyms": [
+        "followWallet",
+        "unfollowWallet"
+      ],
+      "description": "Allows users to follow or unfollow other principals, and query their followers and following lists. Frontend provides UI for searching by Principal ID and managing followed users.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-17",
+      "title": "Wallet membership communities",
+      "synonyms": [
+        "joinWalletMembership",
+        "getWalletMembers"
+      ],
+      "description": "Users can join/leave membership lists keyed by a wallet address string and query members of a wallet. Social panel UI shows joined memberships and member counts.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-18",
+      "title": "User settings key/value storage",
+      "synonyms": [
+        "setUserSetting",
+        "getAllSettings"
+      ],
+      "description": "Backend supports per-user settings storage as a key/value map with methods to set, get, and list settings (requires authenticated user permissions).",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-19",
+      "title": "Camera and QR scanning hook",
+      "synonyms": [
+        "useCamera",
+        "useQRScanner"
+      ],
+      "description": "Provides camera management (start/stop/switch/capture) and QR scanning via dynamically loaded jsQR, with configurable scan interval and result buffering.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-20",
+      "title": "App shell with theme, error boundary, and loading states",
+      "synonyms": [
+        "ErrorBoundary",
+        "ThemeProvider"
+      ],
+      "description": "Includes a global error boundary with recovery actions, themed UI (light/dark/system) via next-themes, structured loading screens during auth/profile initialization, and toast notifications.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "IF-21",
+      "title": "Caffeine blob-storage support modules",
+      "synonyms": [
+        "Storage.mo",
+        "Mixin.mo"
+      ],
+      "description": "Motoko modules implementing Caffeine storage gateway authorization, cashier refill/top-up logic, dead blob listing and pruning, and certificate creation endpoints. Not clearly wired into the wallet UI flows in this snapshot.",
+      "reqIds": [],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-the-app-supports-spark-private-addresses-as-a-first-class-wallet-type-alongside-transparent-addresses-including-creating-a-spark-wallet-entry-by-importing-pasting-an-existing-spark-address-sm",
+      "title": "Ensure the app supports Spark (private) addresses as a first-class wallet type alongside transparent addresses, including creating a Spark wallet entry by importing/pasting an existing Spark address (sm...).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-validate-imported-spark-addresses-using-the-backend-spark-validation-method-before-allowing-the-wallet-to-be-created-and-display-a-clear-english-validation-error-when-the-address-is-invalid",
+      "title": "Validate imported Spark addresses using the backend Spark validation method before allowing the wallet to be created, and display a clear English validation error when the address is invalid.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-when-a-spark-wallet-is-active-fetch-and-display-balance-and-transaction-history-using-spark-specific-backend-methods-while-transparent-wallets-continue-using-the-existing-transparent-balance-history-methods",
+      "title": "When a Spark wallet is active, fetch and display balance and transaction history using Spark-specific backend methods, while transparent wallets continue using the existing transparent balance/history methods.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-gate-unsupported-spending-for-spark-wallets-when-a-spark-wallet-is-active-the-app-must-not-allow-sending-transactions-and-must-show-an-english-explanation-that-spark-sending-signing-is-not-supported-in-this-version",
+      "title": "Gate unsupported spending for Spark wallets: when a Spark wallet is active, the app must not allow sending transactions and must show an English explanation that Spark sending/signing is not supported in this version.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-spark-visual-asset-references-so-the-ui-uses-the-existing-generated-spark-icon-and-private-badge-assets-from-frontend-public-assets-generated-do-not-reference-missing-filenames",
+      "title": "Fix Spark visual asset references so the UI uses the existing generated Spark icon and private badge assets from `frontend/public/assets/generated` (do not reference missing filenames).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Add support for private (Spark/Lelantus Spark) addresses (e.g., sm1…): generation, validation, and wallet flows alongside transparent addresses.",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "architectural_notes": [
+    "Frontend is a React SPA using @tanstack/react-query for server state, polling, caching, and invalidation; and Zustand (with persist middleware) for local encrypted wallet metadata + active wallet selection.",
+    "Authentication is handled via a custom InternetIdentityProvider built on @dfinity/auth-client; identity is provided via React context and used to create authenticated canister actors.",
+    "Backend is a Motoko canister (actor FiroWallet) with an explicit access-control layer (admin/user/guest). The first authenticated caller becomes admin; actor initialization attempts to register/assign roles via initializeAccessControl.",
+    "Network interactions with external Firo APIs are done using IC HTTP outcalls (ic:aaaaa-aa) via a helper module (http-outcalls/outcall.mo) with a transform function stripping headers.",
+    "Client-side crypto module handles key generation, address encoding, encryption/decryption, and lightweight address validation; private keys are never sent to the backend (only address metadata is stored remotely).",
+    "Multi-node strategy exists at both UI/UX level (nodeManager caching of last successful node) and backend outcall fallback (Campfire first, then explorer for reads).",
+    "UI uses TailwindCSS with a custom OKLCH theme, shadcn-style UI components, a global ErrorBoundary, and toast notifications (sonner).",
+    "Social features are implemented end-to-end: backend stores profiles, conversations, follow relations, and membership lists; frontend provides ChatPanel and SocialPanel with periodic polling to approximate real-time updates.",
+    "Additional infrastructure modules for Caffeine blob storage exist (backend/blob-storage/*), including authorization, cashier refill, and dead-blob pruning interfaces (not clearly integrated into the wallet flow).",
+    "A build-template workspace was added/updated (build-template/*) providing reproducible IC + React build/deploy scaffolding (Dockerfile, deploy.sh, icp.yaml, pnpm workspace), frontend eslint custom rules, and image maintenance scripts (prune-unused-images.js, resize-images.js)."
+  ],
+  "known_issues": [
+    "frontend/src/lib/crypto.ts: secp256k1 key derivation is not actually implemented. derivePublicKey attempts to use WebCrypto ECDSA with namedCurve 'P-256' (not secp256k1) and then falls back to a custom SHA-256-based placeholder public key; generated addresses are unlikely to be valid Firo addresses in practice.",
+    "frontend/src/lib/crypto.ts: ripemd160 is a placeholder (double-SHA256 and truncation), not RIPEMD-160; this breaks standard address derivation and checksum expectations.",
+    "frontend/src/lib/crypto.ts: validateTransparentAddress only checks prefix/length/Base58 characters and does not verify Base58Check checksum (validateAddressChecksum exists but is async and not used by the UI validation path).",
+    "frontend/src/lib/crypto.ts: signTransaction is a placeholder that hashes JSON + privateKey; it does not construct or sign a real Firo transaction. Broadcasting this “signedTx” to Campfire is unlikely to work on real network endpoints.",
+    "backend/main.mo: broadcastTransaction only posts to Campfire and has no fallback to explorer; failure modes may be common if Campfire is unavailable or expects a real raw transaction format.",
+    "backend/main.mo: getNodeConnectionStatus returns hardcoded [(url,true)] values; it does not perform health checks, so NodeStatusIndicator can be misleading.",
+    "backend/main.mo: fetchFiroBalance/fetchTransactionHistory implement a simple try/catch fallback but do not return which node was used; frontend shows nodeName/source only if the upstream response includes it (often it won’t).",
+    "Wallet “backend persistence” is limited: backend stores a single UserWalletData per principal (not multiple wallets) and it contains addresses/settings/labels only; local multi-wallet encrypted key store is the source of truth for keys.",
+    "AddressCard QR code dialog is a stub (“QR Code generation would be implemented here”). A QR scanner hook exists but no QR generator implementation is present.",
+    "Chat UX: WalletDashboard uses activeChats.length as an “unread” badge; there is no unread tracking/read receipts, so the badge does not represent unread count."
+  ],
+  "isFixRequest": false,
+  "generatedImages": [
+    {
+      "filename": "frontend/public/assets/generated/private-badge.dim_32x32.png",
+      "description": "Generated UI icon asset (private badge) produced by image resize/generation pipeline.",
+      "targetWidth": 32,
+      "targetHeight": 32
+    },
+    {
+      "filename": "frontend/public/assets/generated/spark-icon.dim_64x64.png",
+      "description": "Generated UI icon asset (spark icon) produced by image resize/generation pipeline.",
+      "targetWidth": 64,
+      "targetHeight": 64
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Firo Wallet",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

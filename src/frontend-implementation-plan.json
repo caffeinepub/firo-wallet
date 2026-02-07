@@ -1,0 +1,142 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Spark (private) address support across wallet creation, validation, and dashboard flows",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Make Spark (private) addresses a first-class wallet type in the wallet creation/import flow and persist them in the local multi-wallet encrypted store.",
+      "acceptanceCriteria": [
+        "In the wallet creation flow, users can choose a \"Spark\" (private) wallet type and paste an sm... address",
+        "Creating/importing a Spark wallet succeeds without TypeScript compile errors",
+        "The created wallet is stored in the local multi-wallet store with addressType = \"spark\" and the Spark address persisted in the encrypted payload"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/WalletSetup.tsx",
+          "operation": "modify",
+          "description": "Adjust the first-wallet creation UX so users can choose between Transparent and Spark (private) wallet types (not auto-creating Transparent only). Ensure Spark import creates a wallet entry with addressType=\"spark\", encrypts and persists the spark address in the encrypted payload, and stores the wallet metadata in the local multi-wallet store."
+        },
+        {
+          "path": "frontend/src/lib/walletStore.ts",
+          "operation": "modify",
+          "description": "Ensure the multi-wallet store consistently treats Spark wallets as first-class (addressType=\"spark\") and that initialization/creation paths do not force the first wallet to be transparent-only. Keep encrypted wallet metadata + decrypted payload handling aligned with Spark vs transparent selection."
+        },
+        {
+          "path": "frontend/src/components/WalletDashboard.tsx",
+          "operation": "modify",
+          "description": "Confirm wallet creation/import from the dashboard uses the same first-class Spark wallet handling (addressType=\"spark\"), and that switching wallets correctly triggers loading/decryption for Spark payloads containing sparkAddress."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Validate imported Spark addresses via backend validation before allowing wallet creation and show clear inline English errors.",
+      "acceptanceCriteria": [
+        "When a user attempts to import a Spark address, the frontend calls the backend method `validateSparkAddress(sparkAddress)`",
+        "If validation fails, the UI prevents wallet creation and shows an English error message near the input",
+        "If validation succeeds, wallet creation proceeds"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Harden `useValidateSparkAddress` so it reliably calls `validateSparkAddress(sparkAddress)` and returns actionable, English error messages from common backend response shapes (JSON error fields or plain-text errors). Ensure failures throw an Error with a user-facing English message."
+        },
+        {
+          "path": "frontend/src/components/WalletSetup.tsx",
+          "operation": "modify",
+          "description": "Wire Spark address validation into the import flow by blocking creation until validation succeeds, and display the returned English validation error inline near the Spark address input (in addition to any toast)."
+        },
+        {
+          "path": "frontend/src/components/WalletDashboard.tsx",
+          "operation": "modify",
+          "description": "Apply the same backend-backed Spark validation behavior and inline English error display in the dashboard 'Create New Wallet' dialog Spark tab so invalid Spark addresses cannot be imported."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "When a Spark wallet is active, use Spark-specific balance and transaction history methods; keep transparent wallets on the existing methods and ensure switching updates UI correctly.",
+      "acceptanceCriteria": [
+        "For active Spark wallets, the frontend uses backend `fetchSparkBalance(sparkAddress)` and `fetchSparkTransactionHistory(sparkAddress)`",
+        "For active transparent wallets, the frontend continues using backend `fetchFiroBalance(address)` and `fetchTransactionHistory(address)`",
+        "Switching between a Spark wallet and a transparent wallet updates the displayed address, balance, and transaction history accordingly"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Confirm `useBalance` and `useTransactionHistory` select Spark vs transparent backend calls based on the active wallet addressType, and keep React Query keys dependent on both address and addressType to ensure switching wallets refreshes displayed data."
+        },
+        {
+          "path": "frontend/src/components/BalanceCard.tsx",
+          "operation": "modify",
+          "description": "Ensure the balance card consistently passes the active address and addressType into `useBalance`, and that the displayed wallet type label/icon reacts immediately when switching between Spark and transparent wallets."
+        },
+        {
+          "path": "frontend/src/components/TransactionHistory.tsx",
+          "operation": "modify",
+          "description": "Ensure transaction history always uses the active address + addressType, so Spark wallets use Spark history and transparent wallets use the existing history; confirm UI updates correctly on wallet switch."
+        },
+        {
+          "path": "frontend/src/components/AddressCard.tsx",
+          "operation": "modify",
+          "description": "Ensure the address card reads and displays the active wallet address (sparkAddress for Spark, regularAddress for transparent) and reflects address type metadata consistently when switching wallets."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Prevent sending when a Spark wallet is active and show an English explanation that Spark sending/signing is not supported.",
+      "acceptanceCriteria": [
+        "When a Spark wallet is active, the transparent send form is hidden or disabled",
+        "The UI shows an English message explaining Spark sending is not available",
+        "Attempting to submit a send from a Spark wallet is prevented defensively"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/WalletDashboard.tsx",
+          "operation": "modify",
+          "description": "Keep Spark wallets gated from sending by rendering a Spark-specific non-send explanation card (instead of the transparent send form) whenever addressType is spark, and ensure the explanation is clear English."
+        },
+        {
+          "path": "frontend/src/components/SendTransaction.tsx",
+          "operation": "modify",
+          "description": "Maintain a defensive guard in the send submission handler to prevent Spark sending if the component is ever reachable while a Spark wallet is active, and ensure the user-visible message is clear English."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Fix Spark/private visual assets to use the existing generated Spark icon and private badge filenames (no missing references).",
+      "acceptanceCriteria": [
+        "All Spark icon references in the UI resolve to `frontend/public/assets/generated/spark-icon.dim_64x64.png`",
+        "Private badge references resolve to `frontend/public/assets/generated/private-badge.dim_32x32.png`",
+        "No broken image icons appear in Spark-related UI sections (setup cards, active wallet badge/header, address card)"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/WalletSetup.tsx",
+          "operation": "modify",
+          "description": "Update Spark-related icon references in the setup cards/dialog to use `frontend/public/assets/generated/spark-icon.dim_64x64.png` (and keep the private badge using `frontend/public/assets/generated/private-badge.dim_32x32.png`) to eliminate broken image references."
+        },
+        {
+          "path": "frontend/src/components/WalletDashboard.tsx",
+          "operation": "modify",
+          "description": "Update the active wallet type header/badge Spark icon reference(s) to use `frontend/public/assets/generated/spark-icon.dim_64x64.png` and ensure private badge uses `frontend/public/assets/generated/private-badge.dim_32x32.png`."
+        },
+        {
+          "path": "frontend/src/components/AddressCard.tsx",
+          "operation": "modify",
+          "description": "Update Spark icon reference(s) in the address card to use `frontend/public/assets/generated/spark-icon.dim_64x64.png` and confirm private badge uses `frontend/public/assets/generated/private-badge.dim_32x32.png`."
+        },
+        {
+          "path": "frontend/src/components/BalanceCard.tsx",
+          "operation": "modify",
+          "description": "Update Spark icon reference(s) in the balance card to use `frontend/public/assets/generated/spark-icon.dim_64x64.png` so Spark UI sections do not reference missing filenames."
+        }
+      ]
+    }
+  ]
+}
